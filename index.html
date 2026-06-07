@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ÉduPrompt Pro - Générateur de Requêtes</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts - Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+
+  <!-- Header element -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="p-3 bg-indigo-600 rounded-2xl shadow-md shadow-indigo-100 flex items-center justify-center text-white">
+          <i data-lucide="sparkles" class="w-8 h-8"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">ÉduPrompt Pro</h1>
+            <span class="text-xs font-bold px-3 py-1 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-full">
+              Éditeur Scolaire v3.0
+            </span>
+          </div>
+          <p class="text-slate-500 font-medium text-sm mt-0.5">
+            Générateur de requêtes maîtresses pour fiches d'activités ludo-pédagogiques commerciales
+          </p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-2 text-sm text-slate-600 bg-slate-100 px-4 py-2 rounded-xl border border-slate-200">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span class="font-medium">Outil de Prompting Professionnel</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main wizard and interface -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-6 py-8 flex flex-col gap-8">
+    
+    <!-- Main Wizard Step Selectors - Big and Airy -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <button onclick="setActiveStep(1)" id="step-btn-1" class="p-4 rounded-2xl text-left border-2 transition-all bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-200">
+        <div class="text-base font-bold text-indigo-200">🎯 Étape 1</div>
+        <div class="text-lg font-extrabold mt-1 tracking-tight">Le Jeu & Objectifs</div>
+      </button>
+      <button onclick="setActiveStep(2)" id="step-btn-2" class="p-4 rounded-2xl text-left border-2 transition-all bg-white hover:bg-slate-50 border-slate-200 text-slate-700">
+        <div class="text-base font-bold text-indigo-600">✍️ Étape 2</div>
+        <div class="text-lg font-extrabold mt-1 tracking-tight">Mécanique & Mots</div>
+      </button>
+      <button onclick="setActiveStep(3)" id="step-btn-3" class="p-4 rounded-2xl text-left border-2 transition-all bg-white hover:bg-slate-50 border-slate-200 text-slate-700">
+        <div class="text-base font-bold text-indigo-600">🖨️ Étape 3</div>
+        <div class="text-lg font-extrabold mt-1 tracking-tight">Impression & Sortie</div>
+      </button>
+      <button onclick="setActiveStep(4)" id="step-btn-4" class="p-4 rounded-2xl text-left border-2 transition-all bg-white hover:bg-slate-50 border-slate-200 text-slate-700">
+        <div class="text-base font-bold text-indigo-600">✨ Étape 4</div>
+        <div class="text-lg font-extrabold mt-1 tracking-tight">Copier la Requête</div>
+      </button>
+    </div>
+
+    <!-- Content Box -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Form container -->
+      <div class="lg:col-span-8 bg-white rounded-3xl p-8 border border-slate-200 shadow-sm min-h-[500px]">
+        
+        <!-- STEP 1: GAME & OBJECTIVES -->
+        <div id="step-content-1" class="space-y-8 animate-fadeIn">
+          <div class="border-b border-slate-100 pb-4">
+            <h2 class="text-2xl font-extrabold text-slate-900">Type d'activité & Informations de base</h2>
+            <p class="text-slate-500 text-base mt-1">Veuillez faire vos choix pour configurer la base pédagogique.</p>
+          </div>
+
+          <!-- 1.1 Activity Type -->
+          <div class="space-y-4">
+            <label class="block text-lg font-bold text-slate-800">1. Quel type de jeu souhaitez-vous créer ?</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="setActivityType('mots_caches')" id="act-mots_caches" class="p-5 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700">
+                <span class="text-xl font-extrabold text-slate-900">🔍 Mots cachés</span>
+                <span class="text-sm text-slate-500 font-medium leading-relaxed mt-1">Surligner les mots masqués dans une grille</span>
+              </button>
+              <button onclick="setActivityType('mot_mystere')" id="act-mot_mystere" class="p-5 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700">
+                <span class="text-xl font-extrabold text-slate-900">🔑 Mot mystère</span>
+                <span class="text-sm text-slate-500 font-medium leading-relaxed mt-1">Révéler un mot ou message avec les lettres restantes</span>
+              </button>
+              <button onclick="setActivityType('mots_croises')" id="act-mots_croises" class="p-5 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700">
+                <span class="text-xl font-extrabold text-slate-900">🧩 Mots croisés</span>
+                <span class="text-sm text-slate-500 font-medium leading-relaxed mt-1">Remplir les cases d'après des définitions/indices</span>
+              </button>
+              <button onclick="setActivityType('grille_mystere')" id="act-grille_mystere" class="p-5 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700">
+                <span class="text-xl font-extrabold text-slate-900">🎨 Grille mystère</span>
+                <span class="text-sm text-slate-500 font-medium leading-relaxed mt-1">Pixel art ou logique de coloriage de grilles</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 1.2 Basic Metadata Selection -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
+            <!-- Grade Level Selection -->
+            <div class="space-y-3">
+              <label class="block text-lg font-bold text-slate-800">2. Niveau scolaire</label>
+              <div class="grid grid-cols-2 gap-2" id="levels-container">
+                <!-- Programmatically populated levels -->
+              </div>
+            </div>
+
+            <!-- Difficulty Selection -->
+            <div class="space-y-3">
+              <label class="block text-lg font-bold text-slate-800">3. Difficulté de l'exercice</label>
+              <div class="grid grid-cols-1 gap-2" id="difficulties-container">
+                <!-- Programmatically populated difficulties -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Theme & Duration Selection -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div class="space-y-3">
+              <label class="block text-lg font-bold text-slate-800">4. Durée estimée de l'exercice</label>
+              <select id="duration-select" onchange="state.duration = this.value; syncUI();" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 text-base font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                <option value="">-- Choisir une durée --</option>
+                <option value="5-10 minutes">5-10 minutes</option>
+                <option value="10-15 minutes">10-15 minutes</option>
+                <option value="15-20 minutes">15-20 minutes</option>
+                <option value="20-30 minutes">20-30 minutes</option>
+                <option value="+ de 30 minutes">+ de 30 minutes</option>
+              </select>
+            </div>
+
+            <div class="space-y-3">
+              <label class="block text-lg font-bold text-slate-800">5. Thématique générale (optionnel)</label>
+              <input type="text" id="theme-input" oninput="state.theme = this.value; syncUI();" placeholder="Ex: L'Espace, Les Dinosaures, L'Automne..." class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 text-base font-semibold text-slate-800 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all placeholder:text-slate-400" />
+            </div>
+          </div>
+
+          <!-- Advanced game-specific configurations -->
+          <div id="advanced-configs" class="border-t border-slate-100 pt-6 space-y-6 hidden">
+            <h3 class="text-xl font-extrabold text-slate-900">Options avancées pour le jeu choisi</h3>
+
+            <!-- Dynamic element count selector container -->
+            <div class="space-y-3 bg-indigo-50/40 p-5 rounded-2xl border border-indigo-100/60">
+              <label id="element-count-label" class="block text-base font-bold text-indigo-900"></label>
+              <div id="element-count-buttons" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Specific configs mapped by javascript dynamically -->
+            <div id="specific-game-options" class="space-y-6"></div>
+          </div>
+          
+          <!-- Step Navigation -->
+          <div class="flex justify-end pt-6 border-t border-slate-100">
+            <button onclick="setActiveStep(2)" class="py-3.5 px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base rounded-xl shadow-md flex items-center gap-2 transition-all">
+              <span>Étape suivante</span>
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: MECHANICS & CONTENT SOURCE -->
+        <div id="step-content-2" class="space-y-8 animate-fadeIn hidden">
+          <div class="border-b border-slate-100 pb-4">
+            <h2 class="text-2xl font-extrabold text-slate-900">Mécanique de Génération & Vocabulaire</h2>
+            <p class="text-slate-500 text-base mt-1">Définissez d'où proviennent les données linguistiques.</p>
+          </div>
+
+          <!-- 2.1 Content Source Selector -->
+          <div class="space-y-4">
+            <label class="block text-lg font-bold text-slate-800">1. D'où proviennent les mots ou les données ?</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="setSourceContenu('ia')" id="src-ia" class="p-5 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700">
+                <span class="text-lg font-extrabold text-slate-900">🤖 Génération automatique par l'IA</span>
+                <span class="text-xs text-slate-500 font-medium leading-relaxed mt-1">L'IA s'occupe de tout selon le niveau et le thème</span>
+              </button>
+              <button onclick="setSourceContenu('liste_enseignant')" id="src-liste_enseignant" class="p-5 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700">
+                <span class="text-lg font-extrabold text-slate-900">📋 Liste de mots fournie</span>
+                <span class="text-xs text-slate-500 font-medium leading-relaxed mt-1">Entrer manuellement vos mots à travailler</span>
+              </button>
+              <button onclick="setSourceContenu('banque_thematique')" id="src-banque_thematique" class="p-5 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700">
+                <span class="text-lg font-extrabold text-slate-900">📚 Banque de mots thématique</span>
+                <span class="text-xs text-slate-500 font-medium leading-relaxed mt-1">Utiliser une banque de vocabulaire structurée</span>
+              </button>
+              <button onclick="setSourceContenu('vocabulaire_scolaire')" id="src-vocabulaire_scolaire" class="p-5 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700">
+                <span class="text-lg font-extrabold text-slate-900">🏫 Vocabulaire scolaire</span>
+                <span class="text-xs text-slate-500 font-medium leading-relaxed mt-1">Mots classiques reliés au programme</span>
+              </button>
+              <button onclick="setSourceContenu('programme_pedagogique')" id="src-programme_pedagogique" class="p-5 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700">
+                <span class="text-lg font-extrabold text-slate-900">🎓 Programme pédagogique</span>
+                <span class="text-xs text-slate-500 font-medium leading-relaxed mt-1">Mots clés imposés par le cursus académique</span>
+              </button>
+              <button onclick="setSourceContenu('personnalise')" id="src-personnalise" class="p-5 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700">
+                <span class="text-lg font-extrabold text-slate-900">✏️ Contenu hautement personnalisé</span>
+                <span class="text-xs text-slate-500 font-medium leading-relaxed mt-1">Configuration textuelle sur mesure</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2.2 Content Decision Toggle -->
+          <div id="decision-toggle-box" class="space-y-4 pt-4 border-t border-slate-100 hidden">
+            <label class="block text-lg font-bold text-slate-800">2. Souhaitez-vous déléguer la sélection finale à l'IA ?</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <button onclick="setLaisserIaDecider(true)" id="decision-yes" class="p-5 rounded-2xl border-2 text-left transition-all bg-white border-slate-200 text-slate-700 hover:bg-slate-50">
+                <div class="text-base font-extrabold text-indigo-900">✨ Laisser l'IA décider (Automatique)</div>
+                <div class="text-sm text-slate-500 mt-1 leading-normal">
+                  L'IA va composer la meilleure sélection de mots conformes à l'âge et au thème indiqués.
+                </div>
+              </button>
+
+              <button onclick="setLaisserIaDecider(false)" id="decision-no" class="p-5 rounded-2xl border-2 text-left transition-all bg-white border-slate-200 text-slate-700 hover:bg-slate-50">
+                <div class="text-base font-extrabold text-indigo-900">✍️ Imposer manuellement la liste</div>
+                <div class="text-sm text-slate-500 mt-1 leading-normal">
+                  Vous spécifiez précisément les mots, questions ou concepts clés à masquer dans le jeu.
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2.3 Manual Word List Field -->
+          <div id="manual-words-box" class="space-y-3 pt-4 border-t border-slate-100 animate-fadeIn hidden">
+            <label class="block text-lg font-bold text-slate-800">
+              Entrez les mots à inclure <span class="text-slate-400 font-normal">(Séparez vos éléments par des virgules)</span>
+            </label>
+            <textarea id="words-list-textarea" oninput="state.wordsList = this.value; syncUI();" placeholder="Exemple: citrouille, écureuil, feuille, champignon, gland, vent..." rows="4" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 text-base font-semibold text-slate-800 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all placeholder:text-slate-400"></textarea>
+            <p class="text-xs text-slate-400 italic">Astuce : L'IA adaptera l'exercice pour qu'il intègre précisément ces notions.</p>
+          </div>
+
+          <!-- Step Navigation -->
+          <div class="flex justify-between pt-6 border-t border-slate-100">
+            <button onclick="setActiveStep(1)" class="py-3.5 px-5 hover:bg-slate-100 text-slate-700 font-bold text-base rounded-xl flex items-center gap-2 transition-all border border-slate-200">
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+              <span>Retour</span>
+            </button>
+            <button onclick="setActiveStep(3)" class="py-3.5 px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base rounded-xl shadow-md flex items-center gap-2 transition-all">
+              <span>Étape suivante</span>
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: PRINT SETTINGS & OUTPUT MODE -->
+        <div id="step-content-3" class="space-y-8 animate-fadeIn hidden">
+          <div class="border-b border-slate-100 pb-4">
+            <h2 class="text-2xl font-extrabold text-slate-900">Format d'Impression & Distribution</h2>
+            <p class="text-slate-500 text-base mt-1">Ajustez le format pour qu'il s'adapte parfaitement à vos photocopies de classe.</p>
+          </div>
+
+          <!-- 3.1 Print Parameters Grids -->
+          <div class="space-y-6">
+            <label class="block text-lg font-bold text-slate-800">1. Paramètres graphiques du fichier d'impression :</label>
+            
+            <!-- Sheets Dimension -->
+            <div class="p-5 rounded-2xl bg-slate-50/50 border border-slate-200/80 space-y-4">
+              <div class="text-base font-extrabold text-slate-800">Format de papier (Sélection obligatoire) :</div>
+              <div class="grid grid-cols-2 gap-3">
+                <button onclick="handlePrintParamToggle('letter')" id="print-letter" class="p-3.5 rounded-xl border text-base font-bold transition-all text-center flex items-center justify-center gap-2 bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                  <span>Format US Lettre (8.5" x 11")</span>
+                </button>
+                <button onclick="handlePrintParamToggle('a4')" id="print-a4" class="p-3.5 rounded-xl border text-base font-bold transition-all text-center flex items-center justify-center gap-2 bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                  <span>Format A4 (210 x 297 mm)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Orientation & Colors -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-5 rounded-2xl bg-slate-50/50 border border-slate-200/80 space-y-4">
+                <div class="text-base font-extrabold text-slate-800">Orientation de la page :</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="handlePrintParamToggle('portrait')" id="print-portrait" class="p-3 rounded-xl border text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                    <span>Vertical (Portrait)</span>
+                  </button>
+                  <button onclick="handlePrintParamToggle('paysage')" id="print-paysage" class="p-3 rounded-xl border text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                    <span>Horizontal (Paysage)</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-5 rounded-2xl bg-slate-50/50 border border-slate-200/80 space-y-4">
+                <div class="text-base font-extrabold text-slate-800">Mode de couleurs :</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="handlePrintParamToggle('noirEtBlanc')" id="print-noirEtBlanc" class="p-3 rounded-xl border text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                    <span>Noir & Blanc pure</span>
+                  </button>
+                  <button onclick="handlePrintParamToggle('couleur')" id="print-couleur" class="p-3 rounded-xl border text-sm font-bold transition-all flex items-center justify-center gap-1.5 bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                    <span>Couleurs vives</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Print Options Checklist -->
+            <div class="space-y-3">
+              <div class="text-base font-extrabold text-slate-800">Options ergonomiques d'accessibilité :</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button onclick="handlePrintParamToggle('grandePolice')" id="print-grandePolice" class="p-4 rounded-xl border text-base font-bold text-left flex justify-between items-center transition-all bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                  <span>Grand format de caractères</span>
+                </button>
+                <button onclick="handlePrintParamToggle('dyslexique')" id="print-dyslexique" class="p-4 rounded-xl border text-base font-bold text-left flex justify-between items-center transition-all bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                  <span>📖 Typographie Dyslexie (OpenDyslexic)</span>
+                </button>
+                <button onclick="handlePrintParamToggle('economieEncre')" id="print-economieEncre" class="p-4 rounded-xl border text-base font-bold text-left flex justify-between items-center transition-all bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                  <span>🍃 Mode Éco (Fond blanc pur sans trame)</span>
+                </button>
+                <button onclick="handlePrintParamToggle('pleinePage')" id="print-pleinePage" class="p-4 rounded-xl border text-base font-bold text-left flex justify-between items-center transition-all bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                  <span>Format pleine page</span>
+                </button>
+                <button onclick="handlePrintParamToggle('demiPage')" id="print-demiPage" class="p-4 rounded-xl border text-base font-bold text-left flex justify-between items-center transition-all bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                  <span>Double face / Demi-page</span>
+                </button>
+                <button onclick="handlePrintParamToggle('iaAccessibilite')" id="print-iaAccessibilite" class="p-4 rounded-xl border text-base font-bold text-left flex justify-between items-center transition-all bg-white border-slate-200 text-slate-600 hover:bg-slate-50">
+                  <span>✨ Laisser l'IA décider</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3.2 Output Mode Tab selector -->
+          <div class="space-y-4 pt-4 border-t border-slate-100">
+            <label class="block text-lg font-bold text-slate-800">2. Mode de distribution final :</label>
+            <div class="grid grid-cols-1 gap-2.5">
+              <button onclick="setOutputMode('activite')" id="mode-activite" class="p-4 rounded-xl border-2 text-left transition-all flex flex-col bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700">
+                <span class="text-base font-extrabold text-slate-900">📄 Activité élève seulement (1 Onglet unique)</span>
+                <span class="text-sm text-slate-500 font-medium leading-relaxed mt-1">Le matériel de cours brut, sans corrections</span>
+              </button>
+              <button onclick="setOutputMode('corrige')" id="mode-corrige" class="p-4 rounded-xl border-2 text-left transition-all flex flex-col bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700">
+                <span class="text-base font-extrabold text-slate-900">💡 Corrigé seulement (1 Onglet unique)</span>
+                <span class="text-sm text-slate-500 font-medium leading-relaxed mt-1">Fiche d'autocorrection rapide à afficher</span>
+              </button>
+              <button onclick="setOutputMode('activite_corrige')" id="mode-activite_corrige" class="p-4 rounded-xl border-2 text-left transition-all flex flex-col bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700">
+                <span class="text-base font-extrabold text-slate-900">📚 Activité + Corrigé (2 Onglets)</span>
+                <span class="text-sm text-slate-500 font-medium leading-relaxed mt-1">L'exercice élève et sa solution correspondante</span>
+              </button>
+              <button onclick="setOutputMode('full')" id="mode-full" class="p-4 rounded-xl border-2 text-left transition-all flex flex-col bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700">
+                <span class="text-base font-extrabold text-slate-900">🎓 Activité + Corrigé + Guide pédagogique Enseignant (Structure complète 3 Onglets)</span>
+                <span class="text-sm text-slate-500 font-medium leading-relaxed mt-1">Idéal pour le travail guidé, incluant les compétences, les objectifs et des remédiations</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step Navigation -->
+          <div class="flex justify-between pt-6 border-t border-slate-100">
+            <button onclick="setActiveStep(2)" class="py-3.5 px-5 hover:bg-slate-100 text-slate-700 font-bold text-base rounded-xl flex items-center gap-2 transition-all border border-slate-200">
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+              <span>Retour</span>
+            </button>
+            <button onclick="setActiveStep(4)" class="py-3.5 px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-base rounded-xl shadow-md flex items-center gap-2 transition-all">
+              <span>Passer à la requête</span>
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 4: MASTER PROMPT REVELATION -->
+        <div id="step-content-4" class="space-y-8 animate-fadeIn hidden">
+          <div class="border-b border-slate-100 pb-4 flex justify-between items-center flex-wrap gap-4">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-900">Requête prête à copier</h2>
+              <p class="text-slate-500 text-base mt-1">Copiez ou téléchargez ce fichier pour l'envoyer à votre IA d'activité.</p>
+            </div>
+            
+            <div class="flex items-center gap-3">
+              <!-- Download prompt as a .txt file -->
+              <button onclick="downloadPromptAsTxt()" class="py-3 px-5 rounded-xl text-base font-bold flex items-center gap-2 bg-white hover:bg-slate-50 text-indigo-600 border border-indigo-200 transition-all shadow-sm" title="Télécharger la requête pour l'activité élève">
+                <i data-lucide="download" class="w-5 h-5"></i>
+                <span>Télécharger (.txt)</span>
+              </button>
+
+              <button onclick="copyToClipboard()" id="copy-btn" class="py-3 px-6 rounded-xl text-base font-bold flex items-center gap-2 shadow-sm transition-all bg-indigo-600 hover:bg-indigo-700 text-white">
+                <i data-lucide="copy" class="w-5 h-5" id="copy-icon"></i>
+                <span id="copy-text">Copier le texte</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 max-h-[500px] overflow-y-auto font-mono text-xs leading-relaxed text-slate-300 select-all shadow-inner">
+              <pre id="prompt-output" class="whitespace-pre-wrap"></pre>
+            </div>
+
+            <div class="p-4 bg-indigo-50 border border-indigo-100 rounded-xl flex items-start gap-3">
+              <div class="text-indigo-600 mt-0.5"><i data-lucide="help-circle" class="w-6 h-6"></i></div>
+              <div>
+                <h4 class="text-base font-bold text-indigo-900">Comment utiliser ce prompt ?</h4>
+                <p class="text-sm text-slate-600 mt-1 leading-relaxed">
+                  Copiez le texte ci-dessus (ou téléchargez-le via le bouton ci-dessus) et envoyez-le directement à une intelligence artificielle avancée capable de générer des codes et documents (comme Claude, GPT-4 ou Gemini). L'IA rédigera alors le code d'une superbe application de classe entièrement interactive avec les 3 onglets (activité élève, solution couleur et guide enseignant) prête à être imprimée !
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step Navigation -->
+          <div class="flex justify-start pt-4">
+            <button onclick="setActiveStep(3)" class="py-3.5 px-5 hover:bg-slate-100 text-slate-700 font-bold text-base rounded-xl flex items-center gap-2 transition-all border border-slate-200">
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+              <span>Retour à l'étape 3</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Checklist Sidebar -->
+      <div class="lg:col-span-4 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-6">
+        <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+          <div class="text-indigo-600"><i data-lucide="sliders" class="w-5 h-5"></i></div>
+          <h3 class="text-lg font-bold text-slate-800">Check-list de Requête</h3>
+        </div>
+
+        <div class="space-y-4" id="checklist-container">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Quick Helper Alert -->
+        <div class="bg-amber-50/50 rounded-2xl p-4 border border-amber-100 space-y-2">
+          <div class="flex items-center gap-2 text-amber-800 font-bold text-sm">
+            <i data-lucide="alert-circle" class="w-4 h-4"></i>
+            <span>Régulation d'édition</span>
+          </div>
+          <p class="text-xs text-amber-900/80 font-semibold leading-relaxed">
+            Ce générateur impose des critères de contrastes scolaires stricts et empêche les rendus d'arrière-plan trop sombres qui consomment l'encre des écoles.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Notification Toast element -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white py-3 px-5 rounded-xl shadow-xl border border-slate-800 flex items-center gap-2 transition-all duration-300 transform translate-y-10 opacity-0 pointer-events-none z-50">
+    <i data-lucide="check-circle-2" class="text-emerald-400 w-5 h-5"></i>
+    <span class="text-sm font-semibold">Prompt copié dans le presse-papiers !</span>
+  </div>
+
+  <footer class="bg-white border-t border-slate-100 py-6 mt-12 text-center text-xs text-slate-400 font-medium">
+    <p>© 2026 ÉduPrompt Pro - Tous droits réservés. Optimisé pour la création de matériel pédagogique imprimable et exportable.</p>
+  </footer>
+
+  <script>
+    // State management
+    const state = {
+      activeStep: 1,
+      activityType: '',
+      level: '',
+      difficulty: '',
+      duration: '',
+      theme: '',
+      elementCount: '',
+      motsCachesDirections: {
+        horizontal: false,
+        vertical: false,
+        diagonal: false,
+        endroit: false,
+        envers: false,
+        auto: false
+      },
+      motMystereTypes: {
+        restantes: false,
+        designees: false,
+        reponse_cachee: false,
+        phrase: false,
+        devinette: false,
+        message: false
+      },
+      motMystereRevelation: '',
+      motsCroisesIndices: {
+        definitions: false,
+        images: false,
+        devinettes: false,
+        synonymes: false,
+        antonymes: false,
+        connaissances: false,
+        scolaire: false,
+        mixte: false
+      },
+      motsCroisesFormats: {
+        classique: false,
+        illustre: false,
+        thematique: false,
+        mini: false,
+        geant: false
+      },
+      grilleMystereTypes: {
+        pixel_art: false,
+        nonogramme_simp: false,
+        nonogramme_adv: false,
+        image_cachee: false,
+        symbole_cache: false,
+        animal: false,
+        objet: false,
+        lettre: false,
+        chiffre: false,
+        code: false,
+        logique: false,
+        symboles: false,
+        couleurs: false
+      },
+      grilleMystereResultat: '',
+      sourceContenu: '',
+      laisserIaDecider: null,
+      wordsList: '',
+      printParams: {
+        letter: false,
+        a4: false,
+        portrait: false,
+        paysage: false,
+        noirEtBlanc: false,
+        couleur: false,
+        grandePolice: false,
+        dyslexique: false,
+        economieEncre: false,
+        pleinePage: false,
+        demiPage: false,
+        iaAccessibilite: false
+      },
+      outputMode: '',
+      generatedPrompt: ''
+    };
+
+    const levelsList = [
+      "Maternelle", "1re année", "2e année", "3e année", 
+      "4e année", "5e année", "6e année", "Secondaire"
+    ];
+
+    const difficultiesList = [
+      { value: "tres_facile", label: "Très facile" },
+      { value: "facile", label: "Facile" },
+      { value: "moyen", label: "Moyen" },
+      { value: "difficile", label: "Difficile" },
+      { value: "expert", label: "Expert" }
+    ];
+
+    // Dynamic Step Handler
+    function setActiveStep(step) {
+      state.activeStep = step;
+      
+      // Update Step Button Classes
+      for (let i = 1; i <= 4; i++) {
+        const btn = document.getElementById(`step-btn-${i}`);
+        const content = document.getElementById(`step-content-${i}`);
+        
+        if (i === step) {
+          btn.className = "p-4 rounded-2xl text-left border-2 transition-all bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-200";
+          btn.querySelector('div').className = "text-base font-bold text-indigo-200";
+          content.classList.remove('hidden');
+        } else {
+          btn.className = "p-4 rounded-2xl text-left border-2 transition-all bg-white hover:bg-slate-50 border-slate-200 text-slate-700";
+          btn.querySelector('div').className = "text-base font-bold text-indigo-600";
+          content.classList.add('hidden');
+        }
+      }
+      
+      if (step === 4) {
+        generatePrompt();
+      }
+    }
+
+    // Setters
+    function setActivityType(type) {
+      state.activityType = type;
+      state.elementCount = ''; // Reset element count dynamically
+      syncUI();
+    }
+
+    function setLevel(lvl) {
+      state.level = lvl;
+      syncUI();
+    }
+
+    function setDifficulty(diff) {
+      state.difficulty = diff;
+      syncUI();
+    }
+
+    function setSourceContenu(src) {
+      state.sourceContenu = src;
+      state.laisserIaDecider = (src === 'ia');
+      syncUI();
+    }
+
+    function setLaisserIaDecider(val) {
+      state.laisserIaDecider = val;
+      syncUI();
+    }
+
+    function setOutputMode(mode) {
+      state.outputMode = mode;
+      syncUI();
+    }
+
+    function handlePrintParamToggle(key) {
+      state.printParams[key] = !state.printParams[key];
+      // Exclusivities
+      if (key === 'letter' && state.printParams.letter) state.printParams.a4 = false;
+      if (key === 'a4' && state.printParams.a4) state.printParams.letter = false;
+      if (key === 'portrait' && state.printParams.portrait) state.printParams.paysage = false;
+      if (key === 'paysage' && state.printParams.paysage) state.printParams.portrait = false;
+      if (key === 'noirEtBlanc' && state.printParams.noirEtBlanc) state.printParams.couleur = false;
+      if (key === 'couleur' && state.printParams.couleur) state.printParams.noirEtBlanc = false;
+      if (key === 'pleinePage' && state.printParams.pleinePage) state.printParams.demiPage = false;
+      if (key === 'demiPage' && state.printParams.demiPage) state.printParams.pleinePage = false;
+      syncUI();
+    }
+
+    // Advanced Checkbox Handlers
+    function toggleDirection(key) {
+      state.motsCachesDirections[key] = !state.motsCachesDirections[key];
+      syncUI();
+    }
+
+    function toggleMystereType(key) {
+      state.motMystereTypes[key] = !state.motMystereTypes[key];
+      syncUI();
+    }
+
+    function toggleMotsCroisesIndices(key) {
+      state.motsCroisesIndices[key] = !state.motsCroisesIndices[key];
+      syncUI();
+    }
+
+    function toggleMotsCroisesFormats(key) {
+      state.motsCroisesFormats[key] = !state.motsCroisesFormats[key];
+      syncUI();
+    }
+
+    function toggleGrilleMystereTypes(key) {
+      state.grilleMystereTypes[key] = !state.grilleMystereTypes[key];
+      syncUI();
+    }
+
+    // Dynamic Prompt Builder
+    function generatePrompt() {
+      let elementsText = '';
+      let specificConfig = '';
+
+      if (state.activityType === 'mots_caches') {
+        elementsText = `- Nombre d'éléments requis : ${state.elementCount || "L'IA décide du volume idéal"} mots masqués dans la grille.`;
+        const dirs = Object.entries(state.motsCachesDirections)
+          .filter(([_, val]) => val)
+          .map(([key, _]) => key.toUpperCase())
+          .join(', ') || "LAISSER L'IA DÉCIDER";
+        specificConfig = `
+SPÉCIFICITÉS DE LA GRILLE DE MOTS CACHÉS :
+- Directions de placement autorisées : ${dirs}
+- Objectifs visés : Lecture, Vocabulaire, Orthographe, Attention visuelle, Discrimination visuelle.`;
+      } 
+      else if (state.activityType === 'mot_mystere') {
+        elementsText = `- Nombre d'éléments requis : ${state.elementCount || "L'IA décide du volume idéal"} mots à identifier.`;
+        const mTypes = Object.entries(state.motMystereTypes)
+          .filter(([_, val]) => val)
+          .map(([key, _]) => key.replace('_', ' ').toUpperCase())
+          .join(', ') || "LAISSER L'IA DÉCIDER";
+        specificConfig = `
+SPÉCIFICITÉS DU MOT MYSTÈRE :
+- Mécanique sélectionnée : ${mTypes}
+- Format de la révélation finale : ${state.motMystereRevelation ? state.motMystereRevelation.replace('_', ' ').toUpperCase() : "LAISSER L'IA DÉCIDER"}
+- Objectifs visés : Vocabulaire, Logique, Attention, Lecture, Résolution de problèmes.`;
+      } 
+      else if (state.activityType === 'mots_croises') {
+        elementsText = `- Nombre d'entrées requises : ${state.elementCount || "L'IA décide du volume idéal"} mots croisés.`;
+        const indices = Object.entries(state.motsCroisesIndices)
+          .filter(([_, val]) => val)
+          .map(([key, _]) => key.toUpperCase())
+          .join(', ') || "LAISSER L'IA DÉCIDER";
+        const formats = Object.entries(state.motsCroisesFormats)
+          .filter(([_, val]) => val)
+          .map(([key, _]) => key.toUpperCase())
+          .join(', ') || "LAISSER L'IA DÉCIDER";
+        specificConfig = `
+SPÉCIFICITÉS DES MOTS CROISÉS :
+- Types d'indices requis : ${indices}
+- Format de grille requis : ${formats}
+- Objectifs visés : Vocabulaire, Orthographe, Compréhension, Culture générale, Mémoire.`;
+      } 
+      else if (state.activityType === 'grille_mystere') {
+        elementsText = `- Taille de la grille mystère : ${state.elementCount || "L'IA décide de la taille optimale"}.`;
+        const gTypes = Object.entries(state.grilleMystereTypes)
+          .filter(([_, val]) => val)
+          .map(([key, _]) => key.replace('_', ' ').toUpperCase())
+          .join(', ') || "LAISSER L'IA DÉCIDER";
+        specificConfig = `
+SPÉCIFICITÉS DE LA GRILLE MYSTÈRE (LOGIQUE / PIXEL ART) :
+- Type de grille : ${gTypes}
+- Résultat visuel escompté : ${state.grilleMystereResultat ? (state.grilleMystereResultat === 'ia' ? "LAISSER L'IA DÉCIDER" : state.grilleMystereResultat.toUpperCase()) : "LAISSER L'IA DÉCIDER"}
+- Objectifs visés : Logique, Déduction, Raisonnement, Résolution de problèmes, Attention visuelle fine.`;
+      }
+
+      let sourceText = '';
+      if (state.laisserIaDecider) {
+        sourceText = `Génération automatique par l'IA basée sur le thème "${state.theme || 'Général'}" et le niveau "${state.level || "Au choix de l'IA"}".`;
+      } else if (state.sourceContenu) {
+        sourceText = `Source : ${state.sourceContenu.toUpperCase()}. Données de vocabulaire fournies : "${state.wordsList || "(L'IA doit compléter au besoin)"}"`;
+      } else {
+        sourceText = `Source de contenu et vocabulaire : L'IA choisit de façon autonome selon le contexte.`;
+      }
+
+      const activePrintSettings = Object.entries(state.printParams)
+        .filter(([_, val]) => val)
+        .map(([key, _]) => {
+          if (key === 'iaAccessibilite') return "OPTIONS D'ACCESSIBILITÉ : LAISSER L'IA DÉCIDER SELON LE CONTEXTE";
+          return key.replace(/([A-Z])/g, ' $1').trim().toUpperCase();
+        })
+        .join(', ') || "STANDARDS (LAISSER L'IA DÉCIDER)";
+
+      let outputModeText = '';
+      if (state.outputMode === 'activite') {
+        outputModeText = 'Générer uniquement l\'Onglet 1 (Matériel Élève complet).';
+      } else if (state.outputMode === 'corrige') {
+        outputModeText = 'Générer uniquement l\'Onglet 2 (Corrigé détaillé).';
+      } else if (state.outputMode === 'activite_corrige') {
+        outputModeText = 'Générer l\'Onglet 1 (Activité complète) et l\'Onglet 2 (Corrigé complet).';
+      } else {
+        outputModeText = 'Générer la totalité de la structure à 3 Onglets : Onglet 1 (Activité Élève), Onglet 2 (Corrigé) et Onglet 3 (Fiche Enseignant) ou selon ce qui est le plus pertinent.';
+      }
+
+      const promptTemplate = `
+AGIS EN TANT QU'EXPERT INTERNATIONAL en ingénierie de requêtes, conception de matériel scolaire imprimable de qualité éditoriale, design UX/UI d'activités ludo-éducatives et illustration jeunesse.
+
+TA MISSION consiste à générer un code complet (React ou HTML/CSS autonome) qui restitue une fiche d'activité premium "prête pour la classe", d'un niveau graphique et pédagogique indiscernable d'un cahier de vacances ou d'un manuel scolaire professionnel.
+
+PARAMÈTRES STRUCTURELS DE L'ACTIVITÉ :
+- Type d'activité : ${state.activityType ? state.activityType.replace('_', ' ').toUpperCase() : "AU CHOIX DE L'IA"}
+- Niveau ciblé : ${state.level || "Adapté au contenu (Au choix de l'IA)"}
+- Thème d'ancrage : ${state.theme || 'Culture générale / Diversifié'}
+- Niveau de difficulté éditoriale : ${state.difficulty ? state.difficulty.toUpperCase() : "ADAPTÉ (AU CHOIX DE L'IA)"}
+- Temps de complétion estimé : ${state.duration || "Non spécifié"}
+${elementsText || "- Nombre d'éléments requis : Laisser l'IA déterminer le volume idéal"}
+
+${specificConfig}
+
+MÉCANIQUE DE GÉNÉRATION DE CONTENU :
+- ${sourceText}
+
+FORMAT & PARAMÈTRES D'IMPRESSION REQUIS :
+- Configuration active : ${activePrintSettings}
+- Optimisation : Contraste professionnel noir et blanc ou couleurs nettes, fond blanc pur pour économie d'encre d'école, lisibilité maximale adaptée si demandé.
+
+EXIGENCE DE MISE EN PAGE ABSOLUE ET IMPÉRATIVE :
+- CONSIGNE STRICTE : Le jeu ou l'activité généré(e) DOIT IMPÉRATIVEMENT être du bon format pour entrer parfaitement sur le format de papier choisi (Portrait ou Paysage).
+- L'activité doit être PARFAITEMENT CADRÉE. 
+- Ajuste rigoureusement les dimensions CSS (vw, vh, %, max-width), les conteneurs (flex/grid) et les tailles de police pour éviter TOUT débordement (overflow) ou espacement disproportionné. L'ensemble de la fiche doit tenir visuellement sur une seule page claire, parfaitement cadrée et prête pour l'impression sans aucune coupure ni défilement (scroll) nécessaire.
+
+EXIGENCE STRICTE DE JOUABILITÉ ET DE CLARTÉ PÉDAGOGIQUE :
+- Le jeu généré DOIT fonctionner parfaitement et respecter à la lettre la mécanique demandée. La logique du jeu doit être infaillible (ex: tous les mots cachés doivent être bien présents dans la grille, le mot mystère doit être 100% déductible, etc.).
+- Le travail à faire doit être EXTRÊMEMENT CLAIR. La consigne de l'exercice destinée à l'élève doit être limpide et ne comporter AUCUNE confusion possible.
+- Les éléments du jeu doivent interagir parfaitement avec ce qui est demandé, sans aucune ambiguïté ni bug sur les règles du jeu. L'expérience doit être fluide et indiscutable.
+
+EXIGENCE TECHNIQUE ABSOLUE - EXPORTATION PNG (POUR INSERTION WORD/DOCS) :
+- Tu DOIS intégrer un bouton d'action visible "Télécharger l'Activité (PNG)" dans l'onglet Activité (et un "Télécharger le Corrigé (PNG)" dans l'onglet Corrigé).
+- Tu dois impérativement utiliser la librairie \`html2canvas\` (import via CDN "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" ou import dynamique).
+- La fonction de capture DOIT cibler uniquement le conteneur principal de la fiche d'exercice (ex: un div avec \`id="fiche-activite"\`).
+- QUALITÉ D'IMPRESSION : La capture doit utiliser les paramètres \`{ scale: 2, useCORS: true, backgroundColor: '#ffffff' }\` pour générer une image Haute Définition.
+- EXCLUSION UI : Les boutons de l'interface (onglets, bouton de téléchargement lui-même) NE DOIVENT PAS apparaître sur l'image. Utilise l'attribut \`data-html2canvas-ignore="true"\` sur ces éléments.
+- Le script doit déclencher le téléchargement automatique d'un fichier \`.png\` net et propre, prêt à être copié-collé dans un traitement de texte sans aucune distorsion graphique.
+
+MODE DE SORTIE DEMANDÉ :
+- Rendu attendu : ${outputModeText}
+
+STRUCTURE DE L'APPLICATION GÉNÉRÉE (SYSTÈME D'ONGLETS COMPACT) :
+Tu dois coder une application fonctionnelle à onglets proposant :
+1. ONGLET 1 - ACTIVITÉ : Consignes ludiques pour enfants, design aéré, illustrations vectorielles en SVG propre, grille de jeu impeccable et sans solution visible. Inclut le bouton pour télécharger l'activité en image PNG.
+2. ONGLET 2 - CORRIGÉ : Même structure exacte de page, mais les réponses y sont révélées et surlignées de manière évidente et pédagogique. Inclut également un bouton pour télécharger le corrigé en image PNG.
+3. ONGLET 3 - FICHE ENSEIGNANT (si demandée) : Tableau récapitulant les réponses exactes, compétences clés travaillées, mots ciblés, niveau ciblé et suggestions de remédiation ou d'animation.
+
+DIRECTIVES GRAPHISME & EDITORIAL :
+- Ne génère pas un rendu brut d'IA. Ajoute des bordures soignées, des en-têtes d'exercice mignons avec des icônes intuitives (petit crayon, sablier pour la durée, badge de niveau), et un espace d'en-tête "Prénom / Date" bien aligné.
+- L'activité principale doit être dominante. Les fioritures ne doivent jamais masquer de cases ou perturber la résolution de l'exercice.
+
+Génère UNIQUEMENT le bloc de code de l'application autonome. Pas d'explications superflues en dehors du code.
+`;
+
+      state.generatedPrompt = promptTemplate.trim();
+      document.getElementById('prompt-output').textContent = state.generatedPrompt;
+    }
+
+    // Clipboard Action
+    function copyToClipboard() {
+      if (!state.generatedPrompt) return;
+      
+      const copyIcon = document.getElementById('copy-icon');
+      const copyText = document.getElementById('copy-text');
+      const copyBtn = document.getElementById('copy-btn');
+      
+      navigator.clipboard.writeText(state.generatedPrompt)
+        .then(() => {
+          showToast();
+          triggerCopySuccessUI(copyIcon, copyText, copyBtn);
+        })
+        .catch(err => {
+          const textInput = document.createElement("textarea");
+          textInput.value = state.generatedPrompt;
+          document.body.appendChild(textInput);
+          textInput.select();
+          try {
+            document.execCommand('copy');
+            showToast();
+            triggerCopySuccessUI(copyIcon, copyText, copyBtn);
+          } catch (e) {
+            console.error("Échec de la copie", e);
+          }
+          document.body.removeChild(textInput);
+        });
+    }
+
+    function triggerCopySuccessUI(icon, text, btn) {
+      btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+      btn.classList.add('bg-emerald-500', 'hover:bg-emerald-600');
+      text.textContent = "Copié !";
+      icon.setAttribute('data-lucide', 'check');
+      lucide.createIcons();
+      
+      setTimeout(() => {
+        btn.classList.remove('bg-emerald-500', 'hover:bg-emerald-600');
+        btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+        text.textContent = "Copier le texte";
+        icon.setAttribute('data-lucide', 'copy');
+        lucide.createIcons();
+      }, 2500);
+    }
+
+    // Text File Download
+    function downloadPromptAsTxt() {
+      if (!state.generatedPrompt) return;
+      const element = document.createElement("a");
+      const file = new Blob([state.generatedPrompt], {type: 'text/plain;charset=utf-8'});
+      element.href = URL.createObjectURL(file);
+      
+      const cleanTheme = state.theme ? state.theme.toLowerCase().replace(/[^a-z0-9]/g, '_') : 'generique';
+      element.download = `requete_edu_prompt_${state.activityType}_${cleanTheme}.txt`;
+      
+      document.body.appendChild(element);
+      element.click();
+      document.body.removeChild(element);
+    }
+
+    // UI Toast Notification
+    function showToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.remove('opacity-0', 'translate-y-10', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-10', 'pointer-events-none');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3000);
+    }
+
+    // Dynamic UI Rendering and Synchronizer
+    function syncUI() {
+      // Step 1 - Activity Type visual mapping
+      ['mots_caches', 'mot_mystere', 'mots_croises', 'grille_mystere'].forEach(id => {
+        const btn = document.getElementById(`act-${id}`);
+        if (state.activityType === id) {
+          btn.className = "p-5 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 bg-indigo-50 border-indigo-600 ring-2 ring-indigo-600/10";
+        } else {
+          btn.className = "p-5 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700";
+        }
+      });
+
+      // Step 1 - Levels visual mapping
+      document.getElementById('levels-container').innerHTML = levelsList.map(lvl => `
+        <button onclick="setLevel('${lvl}')" class="py-3 px-4 rounded-xl text-base font-bold border transition-all text-center ${
+          state.level === lvl 
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' 
+            : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+        }">${lvl}</button>
+      `).join('');
+
+      // Step 1 - Difficulties visual mapping
+      document.getElementById('difficulties-container').innerHTML = difficultiesList.map(d => `
+        <button onclick="setDifficulty('${d.value}')" class="py-3 px-5 rounded-xl text-base font-bold border text-left flex justify-between items-center transition-all ${
+          state.difficulty === d.value 
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' 
+            : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+        }">
+          <span>${d.label}</span>
+          ${state.difficulty === d.value ? '<i data-lucide="check" class="w-5 h-5 text-white"></i>' : ''}
+        </button>
+      `).join('');
+
+      // Advanced game configuration panel controller
+      const advPanel = document.getElementById('advanced-configs');
+      const specOpts = document.getElementById('specific-game-options');
+      const countLabel = document.getElementById('element-count-label');
+      const countButtons = document.getElementById('element-count-buttons');
+
+      if (state.activityType) {
+        advPanel.classList.remove('hidden');
+        
+        // Define dynamically elements label and selections
+        let numbers = [];
+        if (state.activityType === 'mots_caches') {
+          countLabel.textContent = "Nombre de mots cachés à chercher :";
+          numbers = ['5', '10', '15', '20', '25', '30'];
+        } else if (state.activityType === 'mot_mystere') {
+          countLabel.textContent = "Nombre de mots à identifier (avant révélation) :";
+          numbers = ['5', '10', '15', '20'];
+        } else if (state.activityType === 'mots_croises') {
+          countLabel.textContent = "Nombre d'entrées (mots dans la grille) :";
+          numbers = ['5', '10', '15', '20'];
+        } else if (state.activityType === 'grille_mystere') {
+          countLabel.textContent = "Taille et format de la grille mystère :";
+          numbers = ['10x10', '15x15', '20x20', '25x25', '30x30'];
+        }
+
+        countButtons.innerHTML = numbers.map(num => `
+          <button onclick="state.elementCount = '${num}'; syncUI();" class="py-3 px-5 text-base font-bold rounded-xl border transition-all ${
+            state.elementCount === num
+              ? 'bg-indigo-600 text-white border-indigo-600'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+          }">${num} ${state.activityType === 'grille_mystere' ? 'Grille' : (state.activityType === 'mots_croises' ? 'entrées' : 'mots')}</button>
+        `).join('');
+
+        // Specific subconfigurations mapping
+        let specificHtml = '';
+        if (state.activityType === 'mots_caches') {
+          specificHtml = `
+            <div class="space-y-3">
+              <label class="block text-base font-bold text-slate-800">Directions d'écriture autorisées :</label>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                ${[
+                  { key: 'horizontal', label: 'Horizontal' },
+                  { key: 'vertical', label: 'Vertical' },
+                  { key: 'diagonal', label: 'Diagonal' },
+                  { key: 'endroit', label: 'À l\'endroit' },
+                  { key: 'envers', label: 'À l\'envers' },
+                  { key: 'auto', label: 'Mélange auto' }
+                ].map(dir => `
+                  <button onclick="toggleDirection('${dir.key}')" class="p-3 rounded-xl border text-base font-bold transition-all text-left flex justify-between items-center ${
+                    state.motsCachesDirections[dir.key]
+                      ? 'bg-indigo-50 border-indigo-400 text-indigo-900'
+                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                  }">
+                    <span>${dir.label}</span>
+                    ${state.motsCachesDirections[dir.key] ? '<i data-lucide="check" class="w-5 h-5 text-indigo-600"></i>' : ''}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } 
+        else if (state.activityType === 'mot_mystere') {
+          specificHtml = `
+            <div class="space-y-6">
+              <div class="space-y-3">
+                <label class="block text-base font-bold text-slate-800">Mécanique de masquage :</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  ${[
+                    { key: 'restantes', label: 'Lettres restantes de la grille' },
+                    { key: 'designees', label: 'Lettres spécialement désignées' },
+                    { key: 'reponse_cachee', label: 'Réponse cachée par des énigmes' },
+                    { key: 'phrase', label: 'Phrase complète à recomposer' },
+                    { key: 'devinette', label: 'Devinette mystère à résoudre' },
+                    { key: 'message', label: 'Message secret d\'encouragement' }
+                  ].map(type => `
+                    <button onclick="toggleMystereType('${type.key}')" class="p-3 rounded-xl border text-base font-bold transition-all text-left flex justify-between items-center ${
+                      state.motMystereTypes[type.key]
+                        ? 'bg-indigo-50 border-indigo-400 text-indigo-900'
+                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                    }">
+                      <span>${type.label}</span>
+                      ${state.motMystereTypes[type.key] ? '<i data-lucide="check" class="w-5 h-5 text-indigo-600"></i>' : ''}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <label class="block text-base font-bold text-slate-800">Format de la révélation finale :</label>
+                <select id="mystere-revelation" onchange="state.motMystereRevelation = this.value; syncUI();" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 text-base font-bold text-slate-850 outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="">-- Sélectionner un format --</option>
+                  <option value="mot_unique" ${state.motMystereRevelation === 'mot_unique' ? 'selected' : ''}>Un mot unique (ex: NATURE)</option>
+                  <option value="expression" ${state.motMystereRevelation === 'expression' ? 'selected' : ''}>Une expression thématique (ex: FEUILLE DE CHÊNE)</option>
+                  <option value="phrase_complete" ${state.motMystereRevelation === 'phrase_complete' ? 'selected' : ''}>Une phrase complète</option>
+                  <option value="citation" ${state.motMystereRevelation === 'citation' ? 'selected' : ''}>Une citation pédagogique</option>
+                  <option value="enigme" ${state.motMystereRevelation === 'enigme' ? 'selected' : ''}>Une réponse à une énigme</option>
+                </select>
+              </div>
+            </div>
+          `;
+        }
+        else if (state.activityType === 'mots_croises') {
+          specificHtml = `
+            <div class="space-y-6">
+              <div class="space-y-3">
+                <label class="block text-base font-bold text-slate-800">Types d'indices d'aide :</label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  ${[
+                    { key: 'definitions', label: 'Définitions' },
+                    { key: 'images', label: 'Images/Icones' },
+                    { key: 'devinettes', label: 'Devinettes' },
+                    { key: 'synonymes', label: 'Synonymes' },
+                    { key: 'antonymes', label: 'Antonymes' },
+                    { key: 'connaissances', label: 'Connaissances' },
+                    { key: 'scolaire', label: 'Scolaire' },
+                    { key: 'mixte', label: 'Mix d\'indices' }
+                  ].map(ind => `
+                    <button onclick="toggleMotsCroisesIndices('${ind.key}')" class="p-3 rounded-xl border text-sm font-bold transition-all text-left flex justify-between items-center ${
+                      state.motsCroisesIndices[ind.key]
+                        ? 'bg-indigo-50 border-indigo-400 text-indigo-900'
+                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                    }">
+                      <span>${ind.label}</span>
+                      ${state.motsCroisesIndices[ind.key] ? '<i data-lucide="check" class="w-4 h-4 text-indigo-600"></i>' : ''}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <label class="block text-base font-bold text-slate-800">Format global de la grille :</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  ${[
+                    { key: 'classique', label: 'Format classique' },
+                    { key: 'illustre', label: 'Illustré (avec SVG)' },
+                    { key: 'thematique', label: 'Thématique ciblée' },
+                    { key: 'mini', label: 'Mini grille compacte' },
+                    { key: 'geant', label: 'Format géant étendu' }
+                  ].map(form => `
+                    <button onclick="toggleMotsCroisesFormats('${form.key}')" class="p-3 rounded-xl border text-sm font-bold transition-all text-left flex justify-between items-center ${
+                      state.motsCroisesFormats[form.key]
+                        ? 'bg-indigo-50 border-indigo-400 text-indigo-900'
+                        : 'bg-slate-50/55 border-slate-200 text-slate-600 hover:bg-slate-100'
+                    }">
+                      <span>${form.label}</span>
+                      ${state.motsCroisesFormats[form.key] ? '<i data-lucide="check" class="w-4 h-4 text-indigo-600"></i>' : ''}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        else if (state.activityType === 'grille_mystere') {
+          specificHtml = `
+            <div class="space-y-6">
+              <div class="space-y-3">
+                <label class="block text-base font-bold text-slate-800">Types de grilles logiques :</label>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  ${[
+                    { key: 'pixel_art', label: 'Pixel Art' },
+                    { key: 'nonogramme_simp', label: 'Nonogramme simple' },
+                    { key: 'nonogramme_adv', label: 'Nonogramme avancé' },
+                    { key: 'image_cachee', label: 'Image cachée' },
+                    { key: 'symbole_cache', label: 'Symbole masqué' },
+                    { key: 'animal', label: 'Animal mystère' },
+                    { key: 'objet', label: 'Objet secret' },
+                    { key: 'lettre', label: 'Lettre masquée' },
+                    { key: 'chiffre', label: 'Chiffre masqué' },
+                    { key: 'code', label: 'Code secret' },
+                    { key: 'logique', label: 'Grille purement logique' },
+                    { key: 'symboles', label: 'Coloriage à symboles' },
+                    { key: 'couleurs', label: 'Coloriage à numéros' }
+                  ].map(gt => `
+                    <button onclick="toggleGrilleMystereTypes('${gt.key}')" class="p-3 rounded-xl border text-xs font-bold transition-all text-left flex justify-between items-center ${
+                      state.grilleMystereTypes[gt.key]
+                        ? 'bg-indigo-50 border-indigo-400 text-indigo-900'
+                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+                    }">
+                      <span>${gt.label}</span>
+                      ${state.grilleMystereTypes[gt.key] ? '<i data-lucide="check" class="w-4 h-4 text-indigo-600"></i>' : ''}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <label class="block text-base font-bold text-slate-800">Résultat final escompté :</label>
+                <select id="grille-mystere-result" onchange="state.grilleMystereResultat = this.value; syncUI();" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 text-base font-bold text-slate-850 outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="">-- Choisir le visuel généré --</option>
+                  <option value="ia" ${state.grilleMystereResultat === 'ia' ? 'selected' : ''}>Laisser l'IA décider</option>
+                  <option value="dessin" ${state.grilleMystereResultat === 'dessin' ? 'selected' : ''}>Un dessin d'illustration</option>
+                  <option value="objet" ${state.grilleMystereResultat === 'objet' ? 'selected' : ''}>Un objet du quotidien</option>
+                  <option value="animal" ${state.grilleMystereResultat === 'animal' ? 'selected' : ''}>Un animal mignon</option>
+                  <option value="symbole" ${state.grilleMystereResultat === 'symbole' ? 'selected' : ''}>Un symbole clé</option>
+                  <option value="personnage" ${state.grilleMystereResultat === 'personnage' ? 'selected' : ''}>Un personnage ludique</option>
+                  <option value="forme_geometrique" ${state.grilleMystereResultat === 'forme_geometrique' ? 'selected' : ''}>Une forme géométrique</option>
+                  <option value="message_cache" ${state.grilleMystereResultat === 'message_cache' ? 'selected' : ''}>Un message d'encouragement</option>
+                </select>
+              </div>
+            </div>
+          `;
+        }
+
+        specOpts.innerHTML = specificHtml;
+      } else {
+        advPanel.classList.add('hidden');
+      }
+
+      // Step 2 - Content Sources mapping
+      ['ia', 'liste_enseignant', 'banque_thematique', 'vocabulaire_scolaire', 'programme_pedagogique', 'personnalise'].forEach(id => {
+        const btn = document.getElementById(`src-${id}`);
+        if (state.sourceContenu === id) {
+          btn.className = "p-5 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 bg-indigo-50 border-indigo-600 ring-2 ring-indigo-600/10";
+        } else {
+          btn.className = "p-5 rounded-2xl border-2 text-left transition-all flex flex-col gap-1 bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700";
+        }
+      });
+
+      const decToggle = document.getElementById('decision-toggle-box');
+      const manualBox = document.getElementById('manual-words-box');
+
+      if (state.sourceContenu) {
+        decToggle.classList.remove('hidden');
+        
+        // Laisser IA Décider toggles
+        const yesBtn = document.getElementById('decision-yes');
+        const noBtn = document.getElementById('decision-no');
+        
+        if (state.laisserIaDecider === true) {
+          yesBtn.className = "p-5 rounded-2xl border-2 text-left transition-all bg-indigo-50 border-indigo-600";
+          noBtn.className = "p-5 rounded-2xl border-2 text-left transition-all bg-white border-slate-200 text-slate-700 hover:bg-slate-50";
+          manualBox.classList.add('hidden');
+        } else if (state.laisserIaDecider === false) {
+          yesBtn.className = "p-5 rounded-2xl border-2 text-left transition-all bg-white border-slate-200 text-slate-700 hover:bg-slate-50";
+          noBtn.className = "p-5 rounded-2xl border-2 text-left transition-all bg-indigo-50 border-indigo-600";
+          manualBox.classList.remove('hidden');
+        } else {
+          yesBtn.className = "p-5 rounded-2xl border-2 text-left transition-all bg-white border-slate-200 text-slate-700 hover:bg-slate-50";
+          noBtn.className = "p-5 rounded-2xl border-2 text-left transition-all bg-white border-slate-200 text-slate-700 hover:bg-slate-50";
+          manualBox.classList.add('hidden');
+        }
+      } else {
+        decToggle.classList.add('hidden');
+        manualBox.classList.add('hidden');
+      }
+
+      // Step 3 - Print parameters visual synchronization
+      const params = ['letter', 'a4', 'portrait', 'paysage', 'noirEtBlanc', 'couleur', 'grandePolice', 'dyslexique', 'economieEncre', 'pleinePage', 'demiPage', 'iaAccessibilite'];
+      params.forEach(key => {
+        const btn = document.getElementById(`print-${key}`);
+        if (!btn) return;
+        if (state.printParams[key]) {
+          btn.className = "p-4 rounded-xl border text-base font-bold text-left flex justify-between items-center transition-all bg-indigo-600 text-white border-indigo-600 shadow-sm";
+          if (key === 'letter' || key === 'a4') {
+            btn.className = "p-3.5 rounded-xl border text-base font-bold transition-all text-center flex items-center justify-center gap-2 bg-indigo-600 text-white border-indigo-600 shadow-sm";
+          }
+        } else {
+          btn.className = "p-4 rounded-xl border text-base font-bold text-left flex justify-between items-center transition-all bg-white border-slate-200 text-slate-600 hover:bg-slate-50";
+          if (key === 'letter' || key === 'a4') {
+            btn.className = "p-3.5 rounded-xl border text-base font-bold transition-all text-center flex items-center justify-center gap-2 bg-white border-slate-200 text-slate-600 hover:bg-slate-50";
+          }
+        }
+      });
+
+      // Step 3 - Output Modes
+      ['activite', 'corrige', 'activite_corrige', 'full'].forEach(id => {
+        const btn = document.getElementById(`mode-${id}`);
+        if (state.outputMode === id) {
+          btn.className = "p-4 rounded-xl border-2 text-left transition-all flex flex-col bg-indigo-50 border-indigo-600 ring-2 ring-indigo-600/10";
+        } else {
+          btn.className = "p-4 rounded-xl border-2 text-left transition-all flex flex-col bg-slate-50/50 hover:bg-slate-50 border-slate-200 text-slate-700";
+        }
+      });
+
+      // Check-list updates
+      renderChecklist();
+      
+      // Update Lucide SVG icons in dynamic slots
+      lucide.createIcons();
+    }
+
+    // Sidebar Checklist builder
+    function renderChecklist() {
+      const criteria = [
+        { title: "Type d'activité", checked: !!state.activityType, step: 1 },
+        { title: "Niveau & Difficulté", checked: !!state.level && !!state.difficulty, step: 1 },
+        { title: "Durée estimée", checked: !!state.duration, step: 1 },
+        { title: "Nombre d'éléments / Grille", checked: !!state.elementCount, step: 1 },
+        { title: "Source de contenu", checked: !!state.sourceContenu && state.laisserIaDecider !== null, step: 2 },
+        { title: "Paramètres d'impression", checked: (state.printParams.letter || state.printParams.a4) && (state.printParams.portrait || state.printParams.paysage) && (state.printParams.noirEtBlanc || state.printParams.couleur), step: 3 },
+        { title: "Mode de sortie d'onglet", checked: !!state.outputMode, step: 3 }
+      ];
+
+      document.getElementById('checklist-container').innerHTML = criteria.map(chk => `
+        <button onclick="setActiveStep(${chk.step})" class="w-full flex items-center justify-between text-left hover:bg-slate-50 p-2.5 rounded-xl transition-all">
+          <div class="flex items-center gap-2.5">
+            ${chk.checked 
+              ? '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500 shrink-0"></i>' 
+              : '<div class="w-5 h-5 rounded-full border-2 border-slate-300 shrink-0"></div>'
+            }
+            <span class="text-sm font-bold ${chk.checked ? 'text-slate-900' : 'text-slate-500'}">${chk.title}</span>
+          </div>
+          <span class="text-xs text-indigo-500 font-bold bg-indigo-50 px-2 py-1 rounded">Étape ${chk.step}</span>
+        </button>
+      `).join('');
+    }
+
+    // Initialize UI on first window load
+    window.onload = function() {
+      syncUI();
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
